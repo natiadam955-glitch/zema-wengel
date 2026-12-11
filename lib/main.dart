@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -289,7 +291,9 @@ class _StudioPageState extends State<StudioPage> {
   final _promptController = TextEditingController();
   final _lyricsController = TextEditingController();
   final _api = StudioApi();
-  PlatformFile? _audio;
+  String? _audioName;
+  Uint8List? _audioBytes;
+  int _audioSize = 0;
   String _kignit = '4th Kignit (Ezel)';
   bool _submitting = false;
 
@@ -326,9 +330,9 @@ class _StudioPageState extends State<StudioPage> {
           onPressed: _submitting ? null : _pickAudio,
           icon: const Icon(Icons.upload_file),
           label: Text(
-            _audio == null
+            _audioName == null
                 ? strings.tapToUpload
-                : '${_audio!.name} · ${_formatBytes(_audio!.size)}',
+                : '$_audioName · ${_formatBytes(_audioSize)}',
           ),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(62),
@@ -362,7 +366,7 @@ class _StudioPageState extends State<StudioPage> {
         ),
         const SizedBox(height: 18),
         DropdownButtonFormField<String>(
-          value: _kignit,
+          initialValue: _kignit,
           decoration: InputDecoration(labelText: strings.kignitLabel),
           items: _kignits
               .map((mode) => DropdownMenuItem(value: mode, child: Text(mode)))
@@ -399,13 +403,17 @@ class _StudioPageState extends State<StudioPage> {
   Future<void> _pickAudio() async {
     final strings = AppLocalizations.of(context);
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.audio,
-        allowMultiple: false,
-        withData: true,
-      );
-      if (!mounted || result == null || result.files.isEmpty) return;
-      setState(() => _audio = result.files.single);
+      final result = await FilePicker.pickFiles(type: FileType.audio);
+      if (!mounted || result.isEmpty) return;
+      final file = result.single;
+      final bytes = await file.readAsBytes();
+      final length = await file.length();
+      if (!mounted) return;
+      setState(() {
+        _audioName = file.name;
+        _audioBytes = bytes;
+        _audioSize = length ?? bytes.length;
+      });
     } on Exception {
       if (!mounted) return;
       _showMessage(strings.audioPickerFailed);
@@ -414,8 +422,9 @@ class _StudioPageState extends State<StudioPage> {
 
   Future<void> _submit() async {
     final strings = AppLocalizations.of(context);
-    final audio = _audio;
-    if (audio == null || audio.bytes == null) {
+    final audioName = _audioName;
+    final audioBytes = _audioBytes;
+    if (audioName == null || audioBytes == null) {
       _showMessage(strings.selectAudioFirst);
       return;
     }
@@ -426,8 +435,8 @@ class _StudioPageState extends State<StudioPage> {
     setState(() => _submitting = true);
     try {
       final job = await _api.submit(
-        filename: audio.name,
-        bytes: audio.bytes!,
+        filename: audioName,
+        bytes: audioBytes,
         prompt: _promptController.text.trim(),
         lyrics: _lyricsController.text.trim(),
         kignit: _kignit,

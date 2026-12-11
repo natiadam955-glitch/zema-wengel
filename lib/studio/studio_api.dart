@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -43,31 +44,43 @@ class StudioApi {
         http.MultipartFile.fromBytes('audio', bytes, filename: filename),
       );
 
+    final client = _client ?? http.Client();
+    late int statusCode;
+    late String body;
     try {
-      final response = await (_client ?? http.Client())
+      final response = await client
           .send(request)
           .timeout(const Duration(minutes: 2));
-      final body = await response.stream.bytesToString().timeout(
+      statusCode = response.statusCode;
+      body = await response.stream.bytesToString().timeout(
         const Duration(minutes: 1),
       );
-      if (response.statusCode != 200 && response.statusCode != 202) {
-        throw const StudioApiException(StudioApiError.requestFailed);
-      }
+    } on http.ClientException {
+      throw const StudioApiException(StudioApiError.requestFailed);
+    } on TimeoutException {
+      throw const StudioApiException(StudioApiError.requestFailed);
+    } finally {
+      if (_client == null) client.close();
+    }
 
-      final decoded = jsonDecode(body);
-      if (decoded is! Map<String, dynamic>) {
-        throw const StudioApiException(StudioApiError.invalidResponse);
-      }
-      final jobId = decoded['job_id'] ?? decoded['jobId'];
-      if (jobId is! String || jobId.trim().isEmpty) {
-        throw const StudioApiException(StudioApiError.invalidResponse);
-      }
-      return StudioJob(jobId);
-    } on StudioApiException {
-      rethrow;
-    } on Object {
+    if (statusCode != 200 && statusCode != 202) {
       throw const StudioApiException(StudioApiError.requestFailed);
     }
+
+    Object? decoded;
+    try {
+      decoded = jsonDecode(body);
+    } on FormatException {
+      throw const StudioApiException(StudioApiError.invalidResponse);
+    }
+    if (decoded is! Map<String, dynamic>) {
+      throw const StudioApiException(StudioApiError.invalidResponse);
+    }
+    final jobId = decoded['job_id'] ?? decoded['jobId'];
+    if (jobId is! String || jobId.trim().isEmpty) {
+      throw const StudioApiException(StudioApiError.invalidResponse);
+    }
+    return StudioJob(jobId);
   }
 
   Uri _conversionUri() {
