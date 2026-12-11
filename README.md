@@ -1,12 +1,14 @@
 # Zema Wengel
 
-A cross-platform starting point for Ethiopian Orthodox Tewahedo Zema, Mezmur, Qine, and spiritual learning. This repository now contains an early Flutter UI prototype, a PostgreSQL starter schema, and architecture/development guidance.
+A cross-platform app for Ethiopian Orthodox Tewahedo Zema, Mezmur, Qine, and spiritual learning. The Flutter app includes a localized dark interface, a calculated Ethiopian Orthodox calendar, and an audio-studio submission flow.
 
 ## Project status
 
-**Early MVP scaffold — not production-ready.** The current Flutter prototype provides navigation and placeholder screens for the Library, Scripture, Studio, and Calendar. It does not yet include recorded audio, Bible/prayer text, authentication, subscriptions, cloud storage, or native audio processing.
+**Early MVP — not production-ready.** Library, Scripture, Studio, and Calendar are available in the app. The calendar calculates dates locally; studio submissions require a separately deployed backend. Authentication, catalog services, licensed Bible/prayer text, subscriptions, and native audio processing are not yet included.
 
-## Run the Flutter prototype
+The interface supports English, Amharic, Tigrigna, and Afaan Oromoo. Read [the Studio backend contract](docs/studio-backend-contract.md) before configuring audio submissions. The app does not include or automatically generate liturgical lyrics or melodies.
+
+## Run the Flutter app
 
 Install Flutter, then run:
 
@@ -15,7 +17,7 @@ flutter pub get
 flutter run
 ```
 
-The initial UI uses Flutter's built-in Material widgets and has no third-party package dependencies.
+The app uses Flutter Material widgets, `file_picker` for user-selected audio, and `http` for the optional Studio backend request.
 
 ## Android APK
 
