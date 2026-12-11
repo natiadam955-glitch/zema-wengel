@@ -365,6 +365,11 @@ class _StudioPageState extends State<StudioPage> {
           ),
         ),
         const SizedBox(height: 18),
+        Text(
+          strings.kignitLabel,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           initialValue: _kignit,
           decoration: InputDecoration(labelText: strings.kignitLabel),

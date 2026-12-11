@@ -44,6 +44,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Fasting periods'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Feast days'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Feast days'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Fast of Nineveh'),
