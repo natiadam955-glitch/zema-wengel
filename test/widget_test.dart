@@ -31,11 +31,8 @@ void main() {
     expect(find.text('Tap to Upload Audio File'), findsOneWidget);
     expect(find.text('Prompt'), findsOneWidget);
     expect(find.text('Lyrics'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Kignit (Mode)').first,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await tester.pumpAndSettle();
     expect(find.text('Kignit (Mode)'), findsOneWidget);
     expect(find.text('Convert Audio to Mezmur'), findsOneWidget);
   });
