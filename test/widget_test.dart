@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 
 import 'package:zema_wengel/main.dart';
 
@@ -30,6 +31,8 @@ void main() {
     expect(find.text('Tap to Upload Audio File'), findsOneWidget);
     expect(find.text('Prompt'), findsOneWidget);
     expect(find.text('Lyrics'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await tester.pumpAndSettle();
     expect(find.text('Kignit (Mode)'), findsOneWidget);
     expect(find.text('Convert Audio to Mezmur'), findsOneWidget);
   });
@@ -43,6 +46,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Fasting periods'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Feast days'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Feast days'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Fast of Nineveh'),
