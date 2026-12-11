@@ -99,7 +99,7 @@ class LibraryPage extends StatelessWidget {
         children: [
           Text('Welcome', style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 8),
-          Text('A respectful space for Ethiopian Orthodox Tewahedo Zema, Mezmur, Qine, and spiritual learning.'),
+          const Text('A respectful space for Ethiopian Orthodox Tewahedo Zema, Mezmur, Qine, and spiritual learning.'),
           const SizedBox(height: 20),
           const _FeatureCard(
             icon: Icons.search,

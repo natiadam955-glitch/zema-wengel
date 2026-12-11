@@ -17,6 +17,10 @@ flutter run
 
 The initial UI uses Flutter's built-in Material widgets and has no third-party package dependencies.
 
+## Android APK
+
+The GitHub Actions workflow builds an installable debug APK for the app and uploads it as the `zema-wengel-debug-apk` artifact. See the [Android APK build and installation guide](docs/android-apk-installation.md) for download, sideloading, and ADB instructions.
+
 ## Architecture and plan
 
 - [Architecture, schema overview, folder structure, audio design, and roadmap](docs/architecture.md)
